@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>토익스피킹 만능문장 포켓북 — 인터랙티브 학습 웹</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-2: #eef2f7;
+      --ink: #162033;
+      --muted: #5a6882;
+      --primary: #2563eb;
+      --primary-ink: #ffffff;
+      --accent: #0f766e;
+      --accent-soft: #e6f4f1;
+      --border: #dbe3ef;
+      --shadow: 0 8px 24px rgba(22, 32, 51, 0.06);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+    .badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 20px 12px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-ink);
+    }
+    main {
+      max-width: 1040px;
+      margin: 22px auto 64px;
+      padding: 0 20px;
+    }
+    .banner-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: #1e293b;
+      color: #ffffff;
+      border-color: #1e293b;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .flashcard {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px 24px;
+      min-height: 240px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .flashcard:hover {
+      border-color: #93c5fd;
+    }
+    .meta-line {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    .prompt-text {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+    .answer-box {
+      margin-top: 10px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      width: 100%;
+      max-width: 720px;
+      display: none;
+    }
+    .answer-box.visible {
+      display: block;
+    }
+    .en-text {
+      font-size: 1.22rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+    .ko-sub {
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+      gap: 12px;
+    }
+    .list-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .mini-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      cursor: pointer;
+    }
+    .mini-card .ko { font-weight: 700; font-size: 0.98rem; }
+    .mini-card .en { color: var(--primary); font-weight: 600; font-size: 0.92rem; margin-top: 6px; display: none; }
+    .mini-card.open .en { display: block; }
+    .tip-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 14px;
+    }
+    .timer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+    .timer-readout {
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--accent);
+      margin-left: auto;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <div class="brand">
+        <span>토익스피킹 만능문장 포켓북</span>
+        <span class="badge">공개 학습용 웹</span>
+      </div>
+      <div class="controls" style="margin:0;">
+        <button class="btn" id="toggleAllBtn">전체 정답 보기/숨기기</button>
+        <button class="btn" id="shuffleBtn">순서 섞기</button>
+      </div>
+    </div>
+    <nav class="nav-tabs" id="mainTabs">
+      <button class="tab-btn active" data-tab="vocab">Part 1 어휘 (1~300)</button>
+      <button class="tab-btn" data-tab="part2">Part 2 사진 묘사 (1~149)</button>
+      <button class="tab-btn" data-tab="part3q">Part 3 의문사·TIP</button>
+      <button class="tab-btn" data-tab="part3s">Part 3 만능문장 (1~50)</button>
+      <button class="tab-btn" data-tab="part4">Part 4 정보답변 (1~35)</button>
+      <button class="tab-btn" data-tab="part5">Part 5 의견·실전 (1~59)</button>
+    </nav>
+  </header>
+
+  <main>
+    <div class="timer-bar">
+      <span style="font-weight:700;font-size:0.9rem;">실전 타이머:</span>
+      <button class="btn" onclick="startTimer(15)">준비 15초</button>
+      <button class="btn" onclick="startTimer(45)">답변 45초</button>
+      <button class="btn" onclick="startTimer(60)">답변 60초</button>
+      <button class="btn" onclick="stopTimer()">정지</button>
+      <span class="timer-readout" id="timerDisplay">00:00</span>
+    </div>
+
+    <div class="banner-bar" id="subBanners"></div>
+
+    <div id="customTipArea"></div>
+
+    <div class="flashcard" id="mainCard" onclick="toggleMainAnswer()">
+      <div class="meta-line" id="cardMeta">카드를 터치하면 영어 문장과 발음이 나타납니다</div>
+      <div class="prompt-text" id="cardPrompt">로딩 중...</div>
+      <div class="answer-box" id="cardAnswer">
+        <div class="en-text" id="cardEn"></div>
+        <div class="ko-sub" id="cardKoSub"></div>
+        <div style="margin-top:12px;" onclick="event.stopPropagation();">
+          <button class="btn primary" id="speakBtn">🔊 원어민 발음 듣기</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn" id="prevBtn">← 이전</button>
+      <span class="meta-line" id="progressText" style="margin:0;">0 / 0</span>
+      <button class="btn primary" id="nextBtn">다음 →</button>
+    </div>
+
+    <div class="list-grid" id="listGrid"></div>
+  </main>
+
+  <script>
+    const DATASET = {
+      vocab: [
+        { id: 1, page: "P.3", ko: "1번을 눌러주세요.", en: "Please press one." },
+        { id: 2, page: "P.3", ko: "가격이 알맞은, 살 수 있는", en: "affordable" },
+        { id: 3, page: "P.3", ko: "가구를 들여놓다", en: "furnish" },
+        { id: 4, page: "P.3", ko: "가끔의", en: "occasional" },
+        { id: 5, page: "P.3", ko: "가능성 있는, 잠재력 있는", en: "potential" },
+        { id: 6, page: "P.3", ko: "가전제품", en: "appliance" },
+        { id: 7, page: "P.3", ko: "각도의 단위 / 온도의 단위 / 학위", en: "degree" },
+        { id: 8, page: "P.3", ko: "~에 감사하다", en: "thank you for ~" },
+        { id: 9, page: "P.3", ko: "감사하다", en: "appreciate" },
+        { id: 10, page: "P.3", ko: "강우량", en: "rainfall" },
+        { id: 12, page: "P.3", ko: "개선하다", en: "improve" },
+        { id: 20, page: "P.3", ko: "경쟁 / 경쟁력 있는", en: "competition / competitive" },
+        { id: 50, page: "P.4", ko: "기회", en: "opportunity" },
+        { id: 90, page: "P.5", ko: "믿을 만한", en: "reliable" },
+        { id: 139, page: "P.6", ko: "소통하다 / 소통", en: "communicate / communication" },
+        { id: 170, page: "P.6", ko: "영양가 있는", en: "nutritious" },
+        { id: 214, page: "P.7", ko: "정보", en: "information" },
+        { id: 224, page: "P.7", ko: "제품", en: "product" },
+        { id: 233, page: "P.8", ko: "준비하다", en: "prepare" },
+        { id: 234, page: "P.8", ko: "즉각적인 / 즉시", en: "immediate / immediately" },
+        { id: 245, page: "P.8", ko: "집중하다", en: "focus" },
+        { id: 274, page: "P.9", ko: "편리한 / 편의 / 편리하게", en: "convenient / convenience / conveniently" },
+        { id: 282, page: "P.9", ko: "할인", en: "discount" },
+        { id: 283, page: "P.9", ko: "합리적인", en: "reasonable" },
+        { id: 287, page: "P.9", ko: "현대의", en: "modern" },
+        { id: 292, page: "P.9", ko: "환경 / 환경의", en: "environment / environmental" },
+        { id: 296, page: "P.9", ko: "효율적인 / 효율적으로", en: "efficient / efficiently" }
+      ],
+      part2: [
+        { id: 1, cat: "장소/도입", ko: "이것은 공원에서 찍힌 사진이다.", en: "This is a picture taken at a park." },
+        { id: 2, cat: "장소/도입", ko: "이것은 사무실에서 찍힌 사진이다.", en: "This is a picture taken at an office." },
+        { id: 5, cat: "장소/도입", ko: "이것은 실내에서 찍힌 사진이다.", en: "This is a picture taken indoors." },
+        { id: 6, cat: "장소/도입", ko: "이것은 실외에서 찍힌 사진이다.", en: "This is a picture taken outdoors." },
+        { id: 14, cat: "구도/인물", ko: "이 사진에서 가장 먼저 보이는 것은 두 여성이다.", en: "The first thing I can see from this picture is two women." },
+        { id: 17, cat: "구도/인물", ko: "사진의 중심에는 분수대가 있다.", en: "In the middle of the picture, there is a fountain." },
+        { id: 20, cat: "사물/배경", ko: "사진의 배경에서는 많은 건물들과 나무들이 보인다.", en: "In the background of the picture, I can see many buildings and trees." },
+        { id: 27, cat: "1인 동작", ko: "그는 고객들을 돕고 있다.", en: "He is helping customers." },
+        { id: 36, cat: "1인 동작", ko: "그녀는 스마트폰을 보고 있다.", en: "She is looking at a smartphone." },
+        { id: 75, cat: "복수 동작", ko: "그들은 줄 서서 기다리고 있다.", en: "They are waiting in line." },
+        { id: 113, cat: "외모/복장", ko: "그녀는 선글라스를 쓰고 있다.", en: "She is wearing sunglasses." },
+        { id: 148, cat: "전반적 분위기", ko: "전반적으로 아름다운 화창한 날인 것 같다.", en: "Overall, it seems like a beautiful sunny day." },
+        { id: 149, cat: "전반적 분위기", ko: "전반적으로 평화로운 날인 것 같다.", en: "Overall, it seems like a peaceful day." }
+      ],
+      part3q: [
+        { id: "Who-1", cat: "1. Who", ko: "카페에 갈 때 주로 누구와 함께 가시나요?", qEn: "Who do you usually go with when you go to a café?", en: "I usually go with my friend(s) when I go to a café." },
+        { id: "Where-1", cat: "2. Where", ko: "옷은 주로 어디서 구매하시나요?", qEn: "Where do you usually buy clothes?", en: "I usually buy clothes on the internet." },
+        { id: "When-1", cat: "3. When", ko: "박물관을 주로 언제 방문하시나요?", qEn: "When do you usually visit museums?", en: "I usually visit museums when I have spare time." },
+        { id: "How-1", cat: "4. How", ko: "옷 쇼핑은 얼마나 자주 하시나요?", qEn: "How often do you shop for clothes?", en: "I shop for clothes twice a week / almost every day / once in a while." },
+        { id: "What-1", cat: "5. What", ko: "어떤 종류의 음악을 가장 좋아하시나요?", qEn: "What kind of music do you like the most?", en: "I like K-pop the most." },
+        { id: "Ever-1", cat: "6. Have you ever?", ko: "사진을 보정하기 위해 사진 편집 소프트웨어를 사용한 적이 있나요?", qEn: "Have you ever used a photo-editing software to improve your picture images?", en: "Yes, I have used a photo-editing software to improve my picture images." }
+      ],
+      part3s: [
+        { id: 1, cat: "스트레스·행복", ko: "그것은 나의 스트레스를 풀어준다. 나는 요즘 스트레스를 많이 받는다. 그래서 이것이 필요하다.", en: "It relieves my stress. I'm stressed out these days. So, I need this." },
+        { id: 2, cat: "돈·가격·예산", ko: "그것은 더 저렴해서 나는 돈을 절약 / 저축할 수 있다.", en: "It's cheaper, so I can save money." },
+        { id: 3, cat: "돈·가격·예산", ko: "가격이 저렴하다.", en: "The price is reasonable." },
+        { id: 4, cat: "시간", ko: "그것은 더 빨라서 시간을 절약할 수 있다.", en: "It's faster, so I can save time." },
+        { id: 8, cat: "정보·스마트폰", ko: "그것은 더 믿을 만해서 정보가 더 신뢰가 간다.", en: "It's more reliable, so the information is more trustworthy." },
+        { id: 9, cat: "정보·스마트폰", ko: "나는 내 스마트폰으로 언제 어디서나 정보를 얻을 수 있다.", en: "I can get information anytime anywhere on my smartphone." },
+        { id: 25, cat: "대면·같이·혼자", ko: "나는 여럿이 함께 하는 것이 더 재미있다고 생각한다.", en: "I think it's more fun to do things in a group." },
+        { id: 27, cat: "대면·같이·혼자", ko: "나는 더 편안함을 느끼고 더 잘 집중할 수 있다.", en: "I feel more comfortable and I can focus better." },
+        { id: 31, cat: "새로운 것·필요", ko: "그것들은 너무 오래되어서 새로운 것이 생기면 좋을 것 같다.", en: "They are too old, so I think it's good to have new ones." },
+        { id: 34, cat: "새로운 것·필요", ko: "그것은 나에게 매우 필요하다.", en: "It's very necessary for me." },
+        { id: 43, cat: "루틴·장점", ko: "그것은 내 일상의 일부다.", en: "It's part of my routine." },
+        { id: 49, cat: "루틴·장점", ko: "그것은 매우 편리하고 유용하다.", en: "It's very convenient and useful." }
+      ],
+      part4: [
+        { id: 1, cat: "1. 일정표", ko: "컨퍼런스가 6월 20일 힐튼 호텔에서 개최될 예정입니다.", en: "The conference will be held on June 20th at Hilton Hotel." },
+        { id: 4, cat: "1. 일정표", ko: "아니요, 유감스럽지만 잘못 알고 계십니다. 사실, 등록 및 커피 타임은 오전 9시에 시작될 것입니다.", en: "No, I'm afraid that you have the wrong information. Actually, the registration and coffee session will start at 9:00 a.m." },
+        { id: 6, cat: "2. 개인 일정표", ko: "당신은 오전 10시에 아메리칸 에어 105기를 타고 샌프란시스코에서 출발할 것입니다.", en: "You will depart from San Francisco at 10 a.m. on American Air 105." },
+        { id: 15, cat: "3. 이력서", ko: "그녀는 2010년에 밴쿠버 예술 대학교에서 디자인 전공으로 석사 학위를 취득했습니다.", en: "She got a master's degree in Design from Vancouver Art University in 2010." },
+        { id: 22, cat: "4. 면접 일정표", ko: "당신은 제시카 앤더슨과 오전 9시에 면접을 볼 것입니다.", en: "You will interview Jessica Anderson at 9:00 a.m." },
+        { id: 32, cat: "5. 수업 시간표", ko: "요리 수업이 있습니다.", en: "There is a cooking class." }
+      ],
+      part5: [
+        { id: 1, cat: "1. 경험/교육", ko: "그들은 새로운 것들을 배울 수 있다.", en: "They can learn new things." },
+        { id: 6, cat: "2. 집중", ko: "그들은 학업 / 업무에 집중할 수 없다.", en: "They can't focus on their studies / work." },
+        { id: 10, cat: "3. 돈", ko: "그들은 돈을 절약 / 저축할 수 있다.", en: "They can save money." },
+        { id: 17, cat: "4. 혼자 vs 같이", ko: "그들은 더 잘 집중할 수 있다.", en: "They can focus better." },
+        { id: 25, cat: "5. 기술", ko: "그들은 인터넷에서 많은 유용한/최신 정보를 얻을 수 있다.", en: "They can get a lot of useful / latest information on the internet." },
+        { id: 35, cat: "6. 특징", ko: "그들은 다른 사람들과 더 원활하게 소통할 수 있다.", en: "They can communicate with others better." },
+        { id: 44, cat: "7. 업무/기업", ko: "직원들은 더 효율적이고 생산적으로 일할 수 있다.", en: "Employees can work more efficiently and productively." },
+        { id: 52, cat: "8. 스트레스/건강", ko: "그것은 그들의 스트레스를 풀어주어 그들은 편안하게 쉴 수 있다.", en: "It relieves their stress and they can relax." },
+        { id: 55, cat: "9. 환경", ko: "그것은 환경에 좋다.", en: "It is good for the environment." },
+        { id: 59, cat: "10. 과거 현재 비교", ko: "과거와 현재 비교 (Most of all ~ / So ~ / However in the past ~ / So ~)", en: "Most of all, [reason]. So, [present]. However in the past, [opposite reason]. So, [past]." }
+      ]
+    };
+
+    let currentTab = "vocab";
+    let currentBanner = "전체";
+    let items = [...DATASET.vocab];
+    let index = 0;
+    let answerOpen = false;
+    let allOpen = false;
+    let timerId = null;
+
+    function getCategories(tab) {
+      const list = DATASET[tab] || [];
+      const key = tab === "vocab" ? "page" : "cat";
+      return ["전체", ...new Set(list.map(x => x[key]).filter(Boolean))];
+    }
+
+    function renderBanners() {
+      const bar = document.getElementById("subBanners");
+      const cats = getCategories(currentTab);
+      bar.innerHTML = "";
+      cats.forEach(c => {
+        const btn = document.createElement("button");
+        btn.className = "chip" + (c === currentBanner ? " active" : "");
+        btn.textContent = c;
+        btn.onclick = () => {
+          currentBanner = c;
+          applyFilter();
+        };
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderTipBox() {
+      const area = document.getElementById("customTipArea");
+      if (currentTab === "part3q") {
+        area.innerHTML = `
+          <div class="tip-card">
+            <strong>★ 빈출 부연설명 실습 (터치해서 정답 확인)</strong>
+            <div style="margin-top:10px;display:grid;gap:10px;">
+              <div class="mini-card" onclick="this.classList.toggle('open')">
+                <div class="ko">1) 옷을 살 때 주로 누구와 함께 가시나요? 왜 그런가요? (힌트: I like / love [명사] very much.)</div>
+                <div class="en">I usually go with my friends when I shop for clothes because we like shopping very much.</div>
+              </div>
+              <div class="mini-card" onclick="this.classList.toggle('open')">
+                <div class="ko">2) 사진 편집 소프트웨어를 사용한 적이 있나요? (힌트: It's very + 형용사)</div>
+                <div class="en">Yes, I have used a photo-editing software to improve my picture images because it's very convenient and useful.</div>
+              </div>
+            </div>
+          </div>`;
+      } else {
+        area.innerHTML = "";
+      }
+    }
+
+    function applyFilter() {
+      const raw = DATASET[currentTab] || [];
+      const key = currentTab === "vocab" ? "page" : "cat";
+      items = currentBanner === "전체" ? [...raw] : raw.filter(x => x[key] === currentBanner);
+      index = 0;
+      answerOpen = false;
+      renderBanners();
+      renderTipBox();
+      renderCard();
+      renderList();
+    }
+
+    function renderCard() {
+      const item = items[index];
+      const metaEl = document.getElementById("cardMeta");
+      const promptEl = document.getElementById("cardPrompt");
+      const enEl = document.getElementById("cardEn");
+      const subEl = document.getElementById("cardKoSub");
+      const ansBox = document.getElementById("cardAnswer");
+      const progEl = document.getElementById("progressText");
+
+      if (!item) {
+        metaEl.textContent = "";
+        promptEl.textContent = "표시할 항목이 없습니다.";
+        ansBox.classList.remove("visible");
+        progEl.textContent = "0 / 0";
+        return;
+      }
+
+      const tag = item.page || item.cat || "";
+      metaEl.textContent = `#${item.id} ${tag ? "· " + tag : ""} (클릭/터치하면 영어가 나타납니다)`;
+      promptEl.textContent = currentTab === "part3q" ? item.qEn : item.ko;
+      enEl.textContent = item.en;
+      subEl.textContent = currentTab === "part3q" ? `한글 질문: ${item.ko}` : "";
+      ansBox.classList.toggle("visible", answerOpen || allOpen);
+      progEl.textContent = `${index + 1} / ${items.length}`;
+    }
+
+    function renderList() {
+      const grid = document.getElementById("listGrid");
+      grid.innerHTML = "";
+      items.forEach((item, i) => {
+        const div = document.createElement("div");
+        div.className = "mini-card" + (allOpen ? " open" : "");
+        const title = currentTab === "part3q" ? item.qEn : item.ko;
+        div.innerHTML = `<div class="ko">#${item.id}. ${title}</div><div class="en">${item.en}</div>`;
+        div.onclick = () => {
+          div.classList.toggle("open");
+          index = i;
+          renderCard();
+        };
+        grid.appendChild(div);
+      });
+    }
+
+    function toggleMainAnswer() {
+      answerOpen = !answerOpen;
+      renderCard();
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "en-US";
+      utter.rate = 0.96;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function startTimer(sec) {
+      stopTimer();
+      let left = sec;
+      const el = document.getElementById("timerDisplay");
+      const draw = () => {
+        const m = String(Math.floor(left / 60)).padStart(2, "0");
+        const s = String(left % 60).padStart(2, "0");
+        el.textContent = `${m}:${s}`;
+      };
+      draw();
+      timerId = setInterval(() => {
+        left -= 1;
+        if (left <= 0) {
+          el.textContent = "00:00";
+          stopTimer();
+        } else {
+          draw();
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentTab = btn.dataset.tab;
+        currentBanner = "전체";
+        applyFilter();
+      };
+    });
+
+    document.getElementById("prevBtn").onclick = () => {
+      if (!items.length) return;
+      index = (index - 1 + items.length) % items.length;
+      answerOpen = false;
+      renderCard();
+    };
+
+    document.getElementById("nextBtn").onclick = () => {
+      if (!items.length) return;
+      index = (index + 1) % items.length;
+      answerOpen = false;
+      renderCard();
+    };
+
+    document.getElementById("toggleAllBtn").onclick = () => {
+      allOpen = !allOpen;
+      renderCard();
+      renderList();
+    };
+
+    document.getElementById("shuffleBtn").onclick = () => {
+      for (let i = items.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [items[i], items[j]] = [items[j], items[i]];
+      }
+      index = 0;
+      answerOpen = false;
+      renderCard();
+      renderList();
+    };
+
+    document.getElementById("speakBtn").onclick = () => {
+      const item = items[index];
+      if (item) speakText(item.en);
+    };
+
+    applyFilter();
+  </script>
+</body>
+</html>
